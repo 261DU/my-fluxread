@@ -1,0 +1,18 @@
+services:
+  my-fluxread:
+    image: 261du/my-fluxread:${FLUXREAD_TAG:-latest}
+    # 如需本地源码构建，可注释上面的 image 并取消下面两行注释：
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
+    container_name: my-fluxread
+    restart: unless-stopped
+    ports:
+      - "${FLUXREAD_PORT:-3000}:3000"
+    environment:
+      # 填入你已有的 Miniflux 地址（也可留空，直接在网页登录界面填写）
+      MINIFLUX_URL: ${MINIFLUX_URL:-}
+      # 可选：填入 API Key 实现单用户免登录，不填则通过网页登录界面认证
+      MINIFLUX_API_KEY: ${MINIFLUX_API_KEY:-}
+      # 若通过 HTTPS 反向代理访问，建议设为 true
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
