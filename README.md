@@ -1,66 +1,107 @@
-# my-fluxread — 现代 Miniflux RSS 阅读器
+<div align="center">
 
-**my-fluxread** 是一个基于 **Next.js + TypeScript + Tailwind CSS** 构建的现代 RSS 阅读器，后端完全依赖 [Miniflux](https://miniflux.app/)。通过内置服务端 API 代理彻底解决跨域问题，融合人文衬线排版、轻拟物触感与流畅动效，提供桌面三栏与手机原生般的一体化阅读体验。
+<img src="./public/logo.png" width="88" height="88" alt="my-fluxread logo" style="border-radius: 20px;" />
 
-## 核心特性
+<h1>my-fluxread</h1>
 
-- **现代轻拟物三栏布局 & 原生级移动端适配**
-  - **桌面端**：左侧边栏（智能视图 + 分类/订阅树）、中间文章卡片列表、右侧沉浸式阅读区。
-  - **手机端**：底部 4 栏拇指导航（未读/今日/收藏/订阅）、底部弹出订阅抽屉、阅读页底部快捷工具栏、支持**滑到底部继续上拉切换下一篇**与系统返回手势。
-- **高可读性排版与偏好设置（⚙️ / Aa）**
-  - 四套精选主题：**纯白（极简净白）**、**浅色（米白纸张）**、**暖纸（护眼羊皮）**、**深色（暖炭黑夜）**。
-  - 内置 **Newsreader + 思源宋体** 人文衬线字体，支持无衬线/等宽切换、字号（14–24px）、行距、页面宽度及实时预览。
-  - 支持自动标为已读开关、列表摘要/缩略图开关、默认视图、排序顺序、自动后台同步间隔、减弱动态效果等丰富设置。
-- **多媒体与阅读增强**
-  - **自定义影院视频播放器**：支持正文 `<video>` 与附件视频，提供倍速（1x–2x）、进度拖拽、全屏与防盗链回退打开。
-  - **图片全屏灯箱**：点击正文图片即可放大查看，支持多图左右切换、缩放与原图打开。
-  - **混合中文搜索**：结合 Miniflux 全文搜索与本地子串匹配，完美支持中文与多关键词检索。
-  - **一键回到顶部**：桌面与手机端列表/正文均配备醒目悬浮回到顶部按钮。
-  - **键盘快捷键**：`j` 上一篇、`k` 下一篇、`m` 已读/未读、`s` 收藏、`v` 打开原文、`/` 聚焦搜索。
-- **完整 Miniflux 核心能力**
-  - 未读 / 今日更新 / 收藏 / 全部 / 分类 / 单源视图、一键抓取原文全文（`fetch-content`）、新增订阅与分类、手动刷新、取消订阅、全部标为已读。
-- **灵活安全认证**
-  - 支持环境变量免登录，或通过网页端使用 API Token / 用户名密码登录（凭证以 `HttpOnly` Cookie 安全存储于服务端）。
+<p><strong>基于 Miniflux 的现代、轻拟物、高可读性 RSS 阅读器</strong></p>
+
+<p>
+  <img src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs" alt="Next.js" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=flat-square&logo=tailwindcss" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Docker-261du%2Fmy--fluxread-2496ED?style=flat-square&logo=docker" alt="Docker" />
+</p>
+
+<p>
+  <a href="#-界面预览">预览</a> ·
+  <a href="#-特性">特性</a> ·
+  <a href="#-快速部署">部署</a> ·
+  <a href="#-环境变量">环境变量</a> ·
+  <a href="#-快捷键">快捷键</a>
+</p>
+
+</div>
 
 ---
 
-## 快速开始（Docker Compose 部署）
+## 📸 界面预览
 
-直接拉取 `261du/my-fluxread:latest` 启动 **my-fluxread**，连接你已有的 Miniflux 实例：
+<div align="center">
+  <img src="./docs/preview-reader.jpg" alt="阅读界面" width="100%" />
+  <br /><br />
+  <img src="./docs/preview-login.png" alt="登录界面" width="100%" />
+</div>
+
+---
+
+## ✨ 特性
+
+- **现代轻拟物三栏布局**：桌面端三栏高效阅读；手机端采用底部导航栏、底部订阅抽屉、阅读底栏，并支持**滑到底部上拉切下一篇**与返回手势。
+- **四套主题 & 排版定制**：内置 **纯白 / 浅色 / 暖纸 / 深色** 四套主题，默认人文衬线字体（Newsreader + 思源宋体），支持自定义字号、行距、页宽与减弱动效。
+- **阅读与多媒体增强**：自定义 16:9 影院视频播放器（支持倍速/全屏）、图片全屏灯箱、**混合中文搜索**、一键抓取全文、一键回到顶部。
+- **完整 Miniflux 支持**：内置服务端 API 代理无 CORS 烦恼；支持 API Token / 账密登录（`HttpOnly` Cookie）或环境变量免登录；支持订阅/分类管理、自动后台同步与刷新。
+
+---
+
+## 🚀 快速部署
+
+> 需先拥有一个正在运行的 [Miniflux](https://miniflux.app/) 实例。`my-fluxread` 为无状态前端，无需单独挂数据库。
+
+### Docker Compose
+
+```yaml
+services:
+  my-fluxread:
+    image: 261du/my-fluxread:latest
+    container_name: my-fluxread
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      MINIFLUX_URL: ""        # 可选，留空则在登录页手动输入
+      MINIFLUX_API_KEY: ""    # 可选，配置后单用户免登录
+      COOKIE_SECURE: "false"  # HTTPS 反代或 Cloudflare Tunnel 建议设为 true
+```
 
 ```bash
 docker compose up -d
 ```
 
-启动后访问 `http://localhost:3000`（默认支持局域网访问），在登录界面填入你的 Miniflux 地址与 **API Token**（或用户名/密码）即可使用。
+访问 `http://localhost:3000` 即可使用（默认监听 `0.0.0.0`，支持局域网访问）。
 
-如需单用户免登录，可复制 `.env.example` 为 `.env` 并配置 `MINIFLUX_URL` 与 `MINIFLUX_API_KEY`。
-
----
-
-## GitHub Actions 自动构建并推送 Docker Hub
-
-仓库已内置 [docker-publish.yml](.github/workflows/docker-publish.yml)，推送代码到 `main`/`master` 分支或打 `v*.*.*` 标签时，会自动构建 **linux/amd64 + linux/arm64** 多架构镜像并推送至 Docker Hub（`261du/my-fluxread:latest`）。
-
-在 GitHub 仓库的 **Settings → Secrets and variables → Actions → New repository secret** 中添加以下两个密钥即可启用：
-
-- `DOCKERHUB_USERNAME`：你的 Docker Hub 用户名（`261du`）
-- `DOCKERHUB_TOKEN`：你的 Docker Hub Access Token（在 Docker Hub 账户设置 → Personal Access Tokens 中创建，权限选 Read & Write）
-
----
-
-## 本地开发与 Windows 一键测试
-
-### Windows 一键启动
-
-直接双击项目根目录的 `start-test.bat` 即可自动安装依赖、启动开发服务器（支持局域网访问）并自动打开浏览器。
-
-### 命令行启动
+### 本地开发
 
 ```bash
 npm install
-cp .env.example .env.local
 npm run dev
 ```
 
-打开 `http://localhost:3000` 即可预览。
+Windows 用户也可直接双击 [`start-test.bat`](./start-test.bat) 一键启动测试。
+
+---
+
+## ⚙️ 环境变量
+
+| 变量名 | 默认值 | 说明 |
+| :--- | :--- | :--- |
+| `MINIFLUX_URL` | 空 | Miniflux 地址（留空可在网页登录页输入） |
+| `MINIFLUX_API_KEY` | 空 | Miniflux API Token（配置后免登录） |
+| `MINIFLUX_USERNAME` / `MINIFLUX_PASSWORD` | 空 | Basic 认证免登录（可选） |
+| `COOKIE_SECURE` | `false` | HTTPS 访问建议设为 `true` |
+
+---
+
+## ⌨️ 快捷键
+
+| 快捷键 | 功能 | 快捷键 | 功能 |
+| :---: | :--- | :---: | :--- |
+| `j` / `k` | 上一篇 / 下一篇 | `m` | 切换已读 / 未读 |
+| `s` | 收藏 / 取消收藏 | `v` | 打开原文链接 |
+| `/` | 聚焦搜索框 | `←` / `→` / `Esc` | 图片灯箱切图 / 关闭 |
+
+---
+
+## 🔄 自动构建
+
+已内置 [`.github/workflows/docker-publish.yml`](./.github/workflows/docker-publish.yml)，推送代码自动构建 `amd64/arm64` 镜像并发布至 Docker Hub（`261du/my-fluxread:latest`）。在仓库 Secrets 配置 `DOCKERHUB_USERNAME` 与 `DOCKERHUB_TOKEN` 即可启用。
