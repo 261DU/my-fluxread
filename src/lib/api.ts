@@ -12,8 +12,7 @@ export interface AuthStatus {
   user?: MinifluxUser;
   source?: "cookie" | "env";
   serverUrl?: string;
-  hasEnvUrl?: boolean;
-  envUrlHint?: string;
+  configuredUrls?: string[];
   error?: string;
 }
 
@@ -35,6 +34,7 @@ async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
   try {
     json = text ? JSON.parse(text) : undefined;
   } catch {
+    if (res.ok) throw new Error("服务器返回了无效的数据");
     json = undefined;
   }
 
@@ -118,7 +118,7 @@ export const minifluxApi = {
       method: "PUT",
     }),
 
-  getEntries: (params: GetEntriesParams = {}) => {
+  getEntries: (params: GetEntriesParams = {}, signal?: AbortSignal) => {
     const query = new URLSearchParams();
     if (params.status) query.set("status", params.status);
     if (params.starred !== undefined)
@@ -136,7 +136,8 @@ export const minifluxApi = {
     if (params.offset) query.set("offset", String(params.offset));
 
     return apiFetch<MinifluxEntriesResponse>(
-      `/api/miniflux/v1/entries?${query.toString()}`
+      `/api/miniflux/v1/entries?${query.toString()}`,
+      { signal }
     );
   },
 

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { Modal } from "@/components/Modal";
 import {
   X,
   Palette,
@@ -111,9 +112,10 @@ export function SettingsModal({
       : "font-sans";
 
   return (
-    <div
+    <Modal
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-xs sm:p-4 animate-fade-in"
-      onClick={onClose}
+      aria-labelledby="settings-title"
+      onDismiss={onClose}
     >
       <div
         className="w-full sm:max-w-2xl h-[86dvh] sm:h-[600px] rounded-t-2xl sm:rounded-2xl tactile-surface flex flex-col overflow-hidden animate-slide-up-sheet sm:animate-pop-in safe-bottom"
@@ -127,7 +129,7 @@ export function SettingsModal({
         {/* Header */}
         <div className="px-5 py-3.5 border-b border-border-subtle flex items-center justify-between shrink-0">
           <div>
-            <h2 className="font-serif text-lg font-semibold text-text-primary">
+            <h2 id="settings-title" className="font-serif text-lg font-semibold text-text-primary">
               偏好设置
             </h2>
             <p className="text-[11.5px] text-text-muted">
@@ -657,6 +659,6 @@ export function SettingsModal({
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

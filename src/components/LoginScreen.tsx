@@ -5,18 +5,19 @@ import { KeyRound, User, Server, Loader2, AlertCircle } from "lucide-react";
 import { authApi, type AuthStatus } from "@/lib/api";
 
 interface LoginScreenProps {
-  envUrlHint?: string;
+  configuredUrls?: string[];
   initialError?: string;
   onSuccess: (status: AuthStatus) => void;
 }
 
 export function LoginScreen({
-  envUrlHint,
+  configuredUrls = [],
   initialError,
   onSuccess,
 }: LoginScreenProps) {
   const [authType, setAuthType] = useState<"token" | "basic">("token");
-  const [url, setUrl] = useState(envUrlHint || "http://localhost:8080");
+  const [enteredUrl, setEnteredUrl] = useState<string>();
+  const url = enteredUrl ?? configuredUrls[0] ?? "";
   const [token, setToken] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -92,25 +93,27 @@ export function LoginScreen({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1.5">
+            <label htmlFor="miniflux-server" className="block text-xs font-medium text-text-secondary mb-1.5">
               Miniflux 服务器地址
             </label>
             <div className="relative">
               <Server className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
               <input
+                id="miniflux-server"
                 type="url"
                 required
                 value={url}
-                onChange={(e) => setUrl(e.target.value)}
+                onChange={(e) => setEnteredUrl(e.target.value)}
+                list={configuredUrls.length ? "miniflux-servers" : undefined}
                 placeholder="https://miniflux.example.com"
                 className="w-full pl-9 pr-3 py-2.5 text-base sm:text-sm rounded-xl border border-border-subtle bg-bg-primary text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
               />
+              {configuredUrls.length > 0 && (
+                <datalist id="miniflux-servers">
+                  {configuredUrls.map((address) => <option key={address} value={address} />)}
+                </datalist>
+              )}
             </div>
-            {envUrlHint && (
-              <p className="text-[11px] text-text-muted mt-1">
-                已自动填入环境配置地址（Docker 内网地址同样适用）
-              </p>
-            )}
           </div>
 
           {authType === "token" ? (
@@ -167,7 +170,7 @@ export function LoginScreen({
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !url}
             className="w-full py-2.5 px-4 rounded-xl tactile-btn-primary text-white text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -176,7 +179,7 @@ export function LoginScreen({
         </form>
 
         <p className="text-[11px] text-text-muted text-center mt-5 leading-relaxed">
-          凭证通过服务端 HttpOnly Cookie 安全保存，不会暴露给浏览器脚本。
+          登录凭证保存在服务端。浏览器通过 HttpOnly Cookie 保持会话。
         </p>
       </div>
     </div>

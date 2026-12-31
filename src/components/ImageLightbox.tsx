@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { Modal } from "@/components/Modal";
 import {
   X,
   ZoomIn,
@@ -39,32 +40,23 @@ export function ImageLightbox({
     setZoomed(false);
   }, [currentIndex]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      } else if (e.key === "ArrowLeft" && hasPrev && currentIndex !== null) {
-        e.preventDefault();
-        onChangeIndex(currentIndex - 1);
-      } else if (e.key === "ArrowRight" && hasNext && currentIndex !== null) {
-        e.preventDefault();
-        onChangeIndex(currentIndex + 1);
-      }
-    }
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, currentIndex, hasPrev, hasNext, onClose, onChangeIndex]);
-
   if (!isOpen || !current || currentIndex === null) return null;
+  const index = currentIndex;
 
   return (
-    <div
+    <Modal
       className="fixed inset-0 z-50 flex flex-col bg-black/88 backdrop-blur-md animate-fade-in select-none"
-      onClick={onClose}
+      aria-label="查看大图"
+      onDismiss={onClose}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft" && hasPrev) {
+          event.preventDefault();
+          onChangeIndex(index - 1);
+        } else if (event.key === "ArrowRight" && hasNext) {
+          event.preventDefault();
+          onChangeIndex(index + 1);
+        }
+      }}
     >
       {/* Top toolbar */}
       <div
@@ -169,6 +161,6 @@ export function ImageLightbox({
           {current.alt}
         </div>
       )}
-    </div>
+    </Modal>
   );
 }

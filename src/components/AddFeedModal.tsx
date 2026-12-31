@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { X, Plus, Loader2, AlertCircle } from "lucide-react";
 import { minifluxApi } from "@/lib/api";
 import type { MinifluxCategory } from "@/types/miniflux";
+import { Modal } from "@/components/Modal";
 
 interface AddFeedModalProps {
   open: boolean;
@@ -55,8 +56,8 @@ export function AddFeedModal({
       setFeedUrl("");
       setNewCategoryName("");
       setCreatingCategory(false);
-      await onAdded();
       onClose();
+      await onAdded();
     } catch (err) {
       setError(err instanceof Error ? err.message : "添加订阅失败");
     } finally {
@@ -65,21 +66,23 @@ export function AddFeedModal({
   }
 
   return (
-    <div
+    <Modal
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs p-4 animate-fade-in"
-      onClick={onClose}
+      aria-labelledby="add-feed-title"
+      onDismiss={onClose}
     >
       <div
         className="w-full max-w-md rounded-2xl tactile-surface p-6 animate-pop-in"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-serif text-lg font-semibold text-text-primary">
+          <h2 id="add-feed-title" className="font-serif text-lg font-semibold text-text-primary">
             添加 RSS 订阅源
           </h2>
           <button
             type="button"
             onClick={onClose}
+            aria-label="关闭添加订阅"
             className="p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-bg-tertiary transition-colors"
           >
             <X className="w-4 h-4" />
@@ -167,6 +170,6 @@ export function AddFeedModal({
           </div>
         </form>
       </div>
-    </div>
+    </Modal>
   );
 }

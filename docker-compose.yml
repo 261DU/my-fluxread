@@ -10,8 +10,9 @@ services:
     ports:
       - "${FLUXREAD_PORT:-3000}:3000"
     environment:
-      # 填入你已有的 Miniflux 地址（也可留空，直接在网页登录界面填写）
+      # 可选：登录页预填地址，也用于免登录。下方列表用于添加地址建议及授权私网地址。
       MINIFLUX_URL: ${MINIFLUX_URL:-}
+      MINIFLUX_ALLOWED_URLS: ${MINIFLUX_ALLOWED_URLS:-}
       # 可选：填入 API Key 实现单用户免登录，不填则通过网页登录界面认证
       MINIFLUX_API_KEY: ${MINIFLUX_API_KEY:-}
       # 若通过 HTTPS 反向代理访问，建议设为 true

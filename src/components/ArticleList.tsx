@@ -26,6 +26,8 @@ interface ArticleListProps {
   totalUnread: number;
   entries: MinifluxEntry[];
   total: number;
+  hasMore: boolean;
+  searching: boolean;
   selectedEntryId: number | null;
   onlyUnread: boolean;
   showExcerpt: boolean;
@@ -34,6 +36,9 @@ interface ArticleListProps {
   searchInputRef: React.RefObject<HTMLInputElement | null>;
   loading: boolean;
   loadingMore: boolean;
+  updatingEntries: boolean;
+  markReadLabel: string;
+  markReadDisabled: boolean;
   onSelectView: (view: ActiveView) => void;
   onToggleOnlyUnread: () => void;
   onSearchChange: (q: string) => void;
@@ -49,6 +54,8 @@ export function ArticleList({
   totalUnread,
   entries,
   total,
+  hasMore,
+  searching,
   selectedEntryId,
   onlyUnread,
   showExcerpt,
@@ -57,6 +64,9 @@ export function ArticleList({
   searchInputRef,
   loading,
   loadingMore,
+  updatingEntries,
+  markReadLabel,
+  markReadDisabled,
   onSelectView,
   onToggleOnlyUnread,
   onSearchChange,
@@ -96,7 +106,7 @@ export function ArticleList({
               {activeView.title}
             </h2>
             <span className="text-[11px] font-medium px-2 py-0.5 rounded-full tactile-inset text-text-muted tabular-nums shrink-0">
-              {total}
+              {searching ? entries.length : total}
             </span>
           </div>
 
@@ -117,8 +127,10 @@ export function ArticleList({
             <button
               type="button"
               onClick={onMarkAllRead}
-              title="全部标为已读"
-              className="p-2 md:p-1.5 rounded-lg tactile-btn text-text-secondary hover:text-text-primary"
+              title={markReadLabel}
+              aria-label={markReadLabel}
+              disabled={markReadDisabled}
+              className="p-2 md:p-1.5 rounded-lg tactile-btn text-text-secondary hover:text-text-primary disabled:opacity-50"
             >
               <CheckCheck className="w-4 h-4" />
             </button>
@@ -284,22 +296,22 @@ export function ArticleList({
               );
             })}
 
-            {entries.length < total && (
+          </>
+        )}
+        {!loading && hasMore && (
               <div className="pt-1 pb-2 text-center">
                 <button
                   type="button"
                   onClick={onLoadMore}
-                  disabled={loadingMore}
+                  disabled={loadingMore || updatingEntries}
                   className="w-full py-2.5 rounded-xl text-xs font-medium text-text-secondary hover:text-text-primary tactile-btn flex items-center justify-center gap-1.5 disabled:opacity-60"
                 >
                   {loadingMore && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   {loadingMore
                     ? "加载中..."
-                    : `加载更多（已显示 ${entries.length} / ${total}）`}
+                    : searching ? "加载更多搜索结果" : "加载更多"}
                 </button>
               </div>
-            )}
-          </>
         )}
       </div>
 
