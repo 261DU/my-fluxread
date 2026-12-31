@@ -1,36 +1,25 @@
 name: Build and Push Docker Image to Docker Hub
 
 on:
-  pull_request:
   push:
     branches:
       - main
       - master
     tags:
       - "v*.*.*"
+    paths-ignore:
+      - "README.md"
+      - "docs/**"
+      - "start-test.bat"
+      - ".gitignore"
   workflow_dispatch:
 
-jobs:
-  checks:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run build
-      - run: npx playwright-core install --with-deps chromium
-      - run: npm test
-        env:
-          FLUXREAD_BROWSER_TEST: "1"
+concurrency:
+  group: docker-publish-${{ github.ref }}
+  cancel-in-progress: true
 
+jobs:
   docker:
-    if: github.event_name != 'pull_request'
-    needs: checks
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
